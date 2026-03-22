@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="LuxBeat Ultimate Premium Local Music Player" />
+  <title>LuxBeat Ultimate</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-midnight" id="body">
+  <div class="screen-atmosphere">
+    <div class="fx fx-orb fx-1"></div>
+    <div class="fx fx-orb fx-2"></div>
+    <div class="fx fx-orb fx-3"></div>
+    <div class="fx fx-grid"></div>
+    <div class="fx fx-rain"></div>
+    <div class="fx fx-waves"></div>
+    <div class="fx fx-particles"></div>
+    <div class="fx fx-glowline"></div>
+  </div>
+
+  <div class="modal-backdrop" id="welcomeModal">
+    <div class="welcome-card">
+      <div class="welcome-badge">LUXBEAT ULTIMATE</div>
+      <h1>Luxury Local Music Player</h1>
+      <p>
+        Premium animated themes, local songs, playlists, EQ, lyrics notes,
+        offline support, PWA install and smooth mobile + desktop experience.
+      </p>
+      <div class="welcome-actions">
+        <label for="filePicker" class="btn primary-btn">Add Songs</label>
+        <button class="btn" id="enterAppBtn">Enter App</button>
+      </div>
+      <div class="small muted">All songs stay local to your browser/device.</div>
+    </div>
+  </div>
+
+  <div class="install-banner hidden" id="installBanner">
+    <span>Install LuxBeat</span>
+    <button class="btn primary-btn" id="installBtn">Install</button>
+    <button class="btn" id="dismissInstallBtn">Later</button>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <div class="app">
+    <aside class="panel sidebar">
+      <div class="brand">
+        <div class="logo">L</div>
+        <div>
+          <h1>LuxBeat Ultimate</h1>
+          <div class="sub">Luxury • Smooth • Offline • Local</div>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button class="active" data-view="libraryView">Library</button>
+        <button data-view="favoritesView">Favorites</button>
+        <button data-view="playlistsView">Playlists</button>
+        <button data-view="lyricsView">Lyrics</button>
+        <button data-view="settingsView">Settings</button>
+      </div>
+
+      <div class="section-title"><span>Import Music</span></div>
+      <div class="upload-box" id="dropZone">
+        <label for="filePicker" class="btn">Choose Songs</label>
+        <input id="filePicker" type="file" accept="audio/*" multiple />
+        <p>Drag & drop audio files here</p>
+        <p class="small">Private local browser storage</p>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;"><span>Theme Quick Select</span></div>
+      <div class="theme-quick-scroll" id="themeQuickScroll"></div>
+
+      <div class="section-title" style="margin-top:18px;"><span>Mood</span></div>
+      <div class="chip-row">
+        <div class="chip active" data-mood="none">Normal</div>
+        <div class="chip" data-mood="rain">Sad</div>
+        <div class="chip" data-mood="nature">Happy</div>
+        <div class="chip" data-mood="night">Night</div>
+        <div class="chip" data-mood="party">Party</div>
+      </div>
+
+      <div class="section-title" style="margin-top:18px;"><span>Performance</span></div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>Reduced Effects</span>
+          <input type="checkbox" id="reducedEffectsToggle" />
+        </label>
+        <label class="toggle-item">
+          <span>Crossfade</span>
+          <input type="checkbox" id="crossfadeToggle" />
+        </label>
+      </div>
+
+      <div class="spacer"></div>
+      <div class="card small muted">
+        <div><strong>Shortcuts</strong></div>
+        <div style="margin-top:8px;">
+          Space = Play/Pause<br />
+          → = Next<br />
+          ← = Previous
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <div class="topbar">
+        <div class="search">
+          <span>🔎</span>
+          <input id="searchInput" placeholder="Search title, artist, album..." />
+        </div>
+
+        <div class="chip-row">
+          <div class="chip" id="shuffleBtn">Shuffle</div>
+          <div class="chip" id="repeatBtn">Repeat: Off</div>
+        </div>
+      </div>
+
+      <section class="hero" id="heroPlayer">
+        <div class="cover-wrap">
+          <div class="cover-shell">
+            <div class="cover-glow"></div>
+            <div class="cover" id="heroCover">
+              <img id="heroCoverImg" alt="cover" />
+              <span id="heroCoverFallback">♫</span>
+            </div>
+          </div>
+          <canvas id="visualizer" width="320" height="84"></canvas>
+        </div>
+
+        <div class="hero-content">
+          <div class="eyebrow">Now Playing</div>
+          <h2 class="track-title" id="nowTitle">No song selected</h2>
+          <div class="track-artist" id="nowArtist">Import songs to begin</div>
+
+          <div class="controls">
+            <button class="icon-btn" id="prevBtn">⏮</button>
+            <button class="icon-btn primary" id="playBtn">▶</button>
+            <button class="icon-btn" id="nextBtn">⏭</button>
+            <button class="icon-btn heart" id="favNowBtn">♥</button>
+          </div>
+
+          <div class="progress-wrap">
+            <div class="times">
+              <span id="currentTime">0:00</span>
+              <span id="duration">0:00</span>
+            </div>
+            <input id="seekBar" class="range" type="range" min="0" max="100" value="0" />
+          </div>
+
+          <div class="player-extras">
+            <div class="row wrap-row">
+              <span class="small muted">Volume</span>
+              <input id="volumeBar" class="range compact-range" type="range" min="0" max="100" value="80" />
+            </div>
+
+            <div class="row wrap-row">
+              <span class="small muted">Speed</span>
+              <div class="pill-group" id="speedGroup">
+                <button class="speed-btn" data-speed="0.75">0.75x</button>
+                <button class="speed-btn active" data-speed="1">1x</button>
+                <button class="speed-btn" data-speed="1.25">1.25x</button>
+                <button class="speed-btn" data-speed="1.5">1.5x</button>
+              </div>
+            </div>
+
+            <div class="row wrap-row">
+              <span class="small muted">EQ</span>
+              <div class="pill-group">
+                <button class="eq-btn active" data-eq="flat">Flat</button>
+                <button class="eq-btn" data-eq="bass">Bass</button>
+                <button class="eq-btn" data-eq="vocal">Vocal</button>
+                <button class="eq-btn" data-eq="treble">Treble</button>
+                <button class="eq-btn" data-eq="night">Night</button>
+              </div>
+            </div>
+
+            <div class="playlist-inline">
+              <span class="small muted">Add this song to playlist</span>
+              <div class="playlist-inline-row">
+                <select id="playlistSelectHero" class="select"></select>
+                <button id="addToPlaylistHeroBtn" class="btn primary-btn compact-btn">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-row">
+        <div class="slider-card">
+          <div class="section-title"><span>Recently Added</span></div>
+          <div id="recentSongs" class="slider-strip"></div>
+        </div>
+
+        <div class="slider-card">
+          <div class="section-title"><span>Most Played</span></div>
+          <div id="mostPlayedSongs" class="slider-strip"></div>
+        </div>
+      </section>
+
+      <section class="content-grid">
+        <div class="library" id="libraryView">
+          <div class="toolbar">
+            <button class="btn" id="sortTitleBtn">Sort: Title</button>
+            <button class="btn" id="sortArtistBtn">Sort: Artist</button>
+            <button class="btn" id="sortRecentBtn">Sort: Recent</button>
+            <button class="btn danger-btn" id="clearAllBtn">Clear Library</button>
+          </div>
+          <div class="song-list" id="songList"></div>
+        </div>
+
+        <div class="library hidden" id="favoritesView">
+          <div class="section-title"><span>Favorite Songs</span></div>
+          <div class="song-list" id="favoriteList"></div>
+        </div>
+
+        <div class="library hidden" id="playlistsView">
+          <div class="row" style="margin-bottom:12px;">
+            <input id="playlistName" class="text-input" placeholder="New playlist name" />
+            <button id="createPlaylistBtn" class="btn">Create</button>
+          </div>
+          <div class="playlist-list" id="playlistList"></div>
+          <div id="playlistSongsWrap" class="hidden" style="margin-top:14px;">
+            <div class="section-title"><span id="playlistSongsTitle">Playlist Songs</span></div>
+            <div class="song-list" id="playlistSongs"></div>
+          </div>
+        </div>
+
+        <div class="library hidden" id="lyricsView">
+          <div class="card">
+            <div class="setting-title">Lyrics / Notes for Current Song</div>
+            <div class="small muted">Attach your own local lyrics or notes for each track.</div>
+            <textarea id="lyricsInput" class="lyrics-box" placeholder="Paste lyrics or notes here..."></textarea>
+            <div class="row" style="margin-top:10px;">
+              <button class="btn primary-btn" id="saveLyricsBtn">Save Lyrics</button>
+              <button class="btn" id="clearLyricsBtn">Clear</button>
+            </div>
+          </div>
+          <div class="card" style="margin-top:14px;">
+            <div class="setting-title">Live Lyrics Preview</div>
+            <div id="lyricsPreview" class="lyrics-preview muted">No lyrics saved for current song.</div>
+          </div>
+        </div>
+
+        <div class="library hidden" id="settingsView">
+          <div class="settings-grid">
+            <div class="card">
+              <div class="setting-title">Export Backup</div>
+              <div class="small muted">Download songs/playlists/settings/lyrics as JSON.</div>
+              <button class="btn" id="exportBtn" style="margin-top:12px;">Export Backup</button>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Import Backup</div>
+              <div class="small muted">Restore LuxBeat backup JSON.</div>
+              <label for="backupImport" class="btn" style="display:inline-block;margin-top:12px;">Import Backup</label>
+              <input type="file" id="backupImport" accept="application/json" hidden />
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Current Song → Playlist</div>
+              <select id="playlistSelect" class="select" style="margin-top:10px;"></select>
+              <button id="addToPlaylistBtn" class="btn" style="margin-top:10px;">Add Song</button>
+            </div>
+
+            <div class="card">
+              <div class="setting-title">Stats</div>
+              <div class="small muted" id="statsBox">
+                Songs: 0<br />
+                Favorites: 0<br />
+                Playlists: 0
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel rightbar">
+      <div class="card">
+        <div class="section-title"><span>Queue</span></div>
+        <div class="queue-list" id="queueList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title"><span>Theme Gallery</span></div>
+        <div id="themeGallerySlider" class="theme-slider"></div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mobile-nav">
+    <button data-view="libraryView">Library</button>
+    <button data-view="favoritesView">Favorites</button>
+    <button data-view="playlistsView">Playlists</button>
+    <button data-view="lyricsView">Lyrics</button>
+    <button data-view="settingsView">Settings</button>
+  </div>
+
+  <div class="mini">
+    <div class="mini-inner">
+      <div class="song-cover">♫</div>
+      <div style="min-width:0;">
+        <div class="song-name" id="miniTitle">No song</div>
+        <div class="song-sub" id="miniArtist">—</div>
+      </div>
+      <div class="row">
+        <button class="icon-btn" id="miniPrev">⏮</button>
+        <button class="icon-btn primary" id="miniPlay">▶</button>
+        <button class="icon-btn" id="miniNext">⏭</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audio" crossorigin="anonymous"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
